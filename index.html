@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Saytni Internetga chiqarish | PDP Junior</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #08E1F0;
+      --white: #ffffff;
+      --dark: #083036;
+    }
+    body {
+      font-family: 'Poppins', sans-serif;
+      background-color: var(--white);
+      color: var(--dark);
+      margin: 0; padding: 0;
+      overflow: hidden;
+      width: 100vw; height: 100vh;
+    }
+    
+    /* Fon animatsiyasi: Yulduzlar/Koinot effekti */
+    .bg-shapes {
+      position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+      z-index: 0; pointer-events: none; overflow: hidden;
+      background-image: radial-gradient(circle, rgba(8,225,240,0.1) 1px, transparent 1px);
+      background-size: 30px 30px;
+    }
+    .shape {
+      position: absolute; border: 4px solid var(--primary);
+      opacity: 0.3; border-radius: 50%;
+      animation: floatShape 15s infinite linear;
+    }
+    @keyframes floatShape {
+      0% { transform: translateY(110vh) scale(0.5); opacity: 0; }
+      50% { opacity: 0.5; }
+      100% { transform: translateY(-10vh) scale(1.5); opacity: 0; }
+    }
+    
+    /* Slider asosiy */
+    .slide-container { position: relative; width: 100%; height: 100%; z-index: 10; }
+    .slide {
+      position: absolute; top: 0; left: 0; width: 100%; height: calc(100% - 80px);
+      padding: 80px 40px 20px;
+      opacity: 0; transform: scale(0.95) translateY(30px);
+      transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+      pointer-events: none;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+    }
+    .slide.active { opacity: 1; transform: scale(1) translateY(0); pointer-events: auto; }
+    .slide.prev { transform: scale(0.95) translateY(-30px); }
+    
+    /* Logo */
+    .logo {
+      position: absolute; top: 20px; left: 30px; font-weight: 900; font-size: 24px;
+      color: var(--dark); z-index: 50; display: flex; align-items: center; gap: 10px;
+    }
+    .logo-box {
+      background-color: var(--primary); color: var(--dark);
+      padding: 5px 12px; border-radius: 12px; font-weight: 900;
+    }
+    
+    /* Kartochka */
+    .card {
+      background-color: var(--white); border: 4px solid var(--primary);
+      border-radius: 24px; padding: 30px; box-shadow: 10px 10px 0px var(--dark);
+      width: 90%; max-width: 950px; max-height: 100%;
+      display: flex; flex-direction: column; align-items: center; text-align: center;
+    }
+    
+    /* Kod bloki */
+    .code-block {
+      background-color: var(--dark); color: var(--primary);
+      padding: 15px; border-radius: 12px; font-family: monospace; font-size: 18px;
+      text-align: left; width: 100%; font-weight: bold; margin-top: 15px;
+    }
+    
+    /* Pastki boshqaruv tugmalari */
+    .controls {
+      position: absolute; bottom: 0; left: 0; width: 100%; height: 80px;
+      display: flex; justify-content: space-between; align-items: center; padding: 0 40px;
+      background-color: var(--white); border-top: 2px solid rgba(8, 48, 54, 0.1); z-index: 50;
+    }
+    .btn {
+      background-color: var(--dark); color: var(--white);
+      padding: 12px 24px; border-radius: 50px; font-weight: bold; cursor: pointer;
+      border: 3px solid var(--dark); transition: all 0.2s; text-transform: uppercase;
+    }
+    .btn:hover { background-color: var(--primary); color: var(--dark); transform: scale(1.05); }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+    
+    .dots { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; max-width: 50%; }
+    .dot { width: 12px; height: 12px; border-radius: 50%; background-color: rgba(8, 48, 54, 0.3); transition: 0.3s; }
+    .dot.active { background-color: var(--primary); transform: scale(1.5); border: 2px solid var(--dark); }
+    
+    /* Quiz */
+    .quiz-btn {
+      background-color: var(--white); color: var(--dark);
+      border: 3px solid var(--dark); padding: 15px; border-radius: 16px;
+      font-weight: bold; cursor: pointer; width: 100%; font-size: 18px; transition: 0.2s;
+    }
+    .quiz-btn:hover { background-color: var(--primary); }
+    .quiz-btn.wrong { background-color: var(--dark); color: var(--white); animation: shake 0.4s; border-color: var(--primary); }
+    .quiz-btn.correct { background-color: var(--primary); color: var(--dark); border-color: var(--dark); transform: scale(1.05); }
+    
+    @keyframes shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-10px); } 75% { transform: translateX(10px); } }
+    
+    .highlight-bg { background-color: var(--dark); color: var(--primary); padding: 2px 8px; border-radius: 6px; }
+    .badge { background: var(--primary); color: var(--dark); padding: 2px 10px; border-radius: 20px; border: 2px solid var(--dark); font-weight: 800;}
+    
+    /* Deploy Simulator */
+    .deploy-box {
+      width: 100%; background: var(--dark); border-radius: 16px; padding: 20px; border: 4px solid var(--primary);
+      position: relative; overflow: hidden;
+    }
+    .terminal-text {
+      color: #08E1F0; font-family: monospace; font-size: 14px; text-align: left; height: 120px; overflow-y: hidden;
+      display: flex; flex-direction: column; justify-content: flex-end;
+    }
+    .terminal-line { opacity: 0; transform: translateY(10px); transition: all 0.3s ease; margin-bottom: 5px;}
+    .terminal-line.show { opacity: 1; transform: translateY(0); }
+    
+    .progress-bar-container {
+      width: 100%; height: 20px; background: rgba(255,255,255,0.1); border-radius: 10px; margin-top: 20px; overflow: hidden;
+    }
+    .progress-bar {
+      height: 100%; width: 0%; background: var(--primary); transition: width 0.5s linear;
+    }
+    .success-link {
+      margin-top: 15px; font-weight: bold; color: var(--white); opacity: 0; transform: scale(0.9); transition: all 0.5s;
+    }
+    .success-link.show { opacity: 1; transform: scale(1); }
+    .success-link a { color: var(--primary); text-decoration: underline; background: rgba(8,225,240,0.1); padding: 5px 10px; border-radius: 8px;}
+  </style>
+</head>
+<body>
+  
+  <div class="bg-shapes" id="shapes"></div>
+  <div class="logo">
+    <img src="./logo.png" width="100" alt="">
+  </div>
+  
+  <div class="slide-container" id="slider">
+    
+    <!-- 1. Intro -->
+    <div class="slide active">
+      <div class="card">
+        <div class="text-[70px] mb-2 animate-bounce">🚀</div>
+        <h1 class="text-4xl md:text-5xl font-black mb-4 text-[#083036] uppercase tracking-wide">
+          Koinotga Uchiramiz!
+        </h1>
+        <p class="text-xl md:text-3xl font-bold mt-2 border-b-4 border-[#08E1F0] pb-4 text-[#083036]">
+          Netlify va Vercel'da Deploy qilish
+        </p>
+        <p class="mt-6 text-xl font-medium text-center text-gray-700">
+          Siz ajoyib sayt yasadidingiz. Lekin uni hozir faqat o'zingiz ko'ra olasiz. 
+          Uni butun dunyo ko'rishi uchun nima qilish kerak? <span class="badge">Deploy!</span>
+        </p>
+      </div>
+    </div>
+    
+    <!-- 2. Fun Fact -->
+    <div class="slide">
+      <div class="card">
+        <div class="text-[60px] mb-2">🌍</div>
+        <h2 class="text-4xl font-bold mb-6 text-[#083036]">Deploy nima o'zi?</h2>
+        <p class="text-2xl leading-relaxed font-semibold text-gray-700">
+          Tasavvur qiling, siz kompyuteringizda (Localhost) zo'r rasm chizdingiz. 
+        </p>
+        <div class="mt-8 p-6 border-4 border-[#083036] rounded-xl bg-[#08E1F0] font-black text-2xl w-full text-[#083036]">
+          Lekin odamlar uni ko'rishi uchun rasmni <b class="text-white">Instagram</b> ga joylashingiz kerak! Saytlar uchun "Instagram" bu — DEPLOY platformalaridir! 🌐
+        </div>
+      </div>
+    </div>
+    
+    <!-- 3. Netlify va Vercel -->
+    <div class="slide">
+      <div class="card">
+        <h2 class="text-4xl font-bold mb-6 text-[#083036]">Sayt Uchuvchi Kemalar 🛸</h2>
+        <p class="text-xl font-bold mb-4 text-gray-700">Saytimizni Internet olamiga olib chiqadigan 2 ta eng mashhur va bepul kemalar mavjud:</p>
+        
+        <div class="grid grid-cols-2 gap-8 w-full text-left mt-2">
+          <div class="border-4 border-[#083036] p-6 rounded-2xl bg-gray-50 flex flex-col items-center text-center relative">
+            <div class="absolute -top-6 bg-[#08E1F0] text-[#083036] px-4 py-1 font-black rounded-full border-2 border-[#083036]">N</div>
+            <div class="text-[50px] mb-2 text-[#08E1F0]">🗂️</div>
+            <h3 class="text-2xl font-black text-[#083036] mb-2">Netlify</h3>
+            <p class="font-medium text-sm text-gray-700">HTML, CSS va JS kabi "Statik" (o'zgarmas) saytlar uchun eng qulay va oson platforma.</p>
+          </div>
+          
+          <div class="border-4 border-[#083036] p-6 rounded-2xl bg-gray-50 flex flex-col items-center text-center relative">
+            <div class="absolute -top-6 bg-black text-white px-4 py-1 font-black rounded-full border-2 border-[#083036] text-[18px]">V</div>
+            <div class="text-[50px] mb-2">⚡</div>
+            <h3 class="text-2xl font-black text-[#083036] mb-2">Vercel</h3>
+            <p class="font-medium text-sm text-gray-700">Juda tezkor! Kelajakda React va Next.js ni o'rganganingizda eng ko'p shu kemadan foydalanasiz.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <!-- 4. GitHub Auto Deploy -->
+    <div class="slide">
+      <div class="card">
+        <h2 class="text-4xl font-bold mb-4 text-[#083036]">Avtomatik Sehr! 🪄</h2>
+        <p class="text-lg font-bold mb-4 text-gray-700">Biz har doim fayllarni papka qilib saytga yuklashimiz shart emas. <span class="badge">GitHub bilan Netlify ni ulaymiz!</span></p>
+        
+        <div class="flex items-center justify-center gap-6 w-full text-left bg-[rgba(8,225,240,0.1)] p-6 rounded-2xl border-4 border-[#083036]">
+          <div class="text-center font-bold text-xl">
+            <div class="text-4xl">💻</div>
+            Kodni VS Code'da<br>o'zgartirdingiz
+          </div>
+          <div class="text-2xl text-[#08E1F0] font-black">➔</div>
+          <div class="text-center font-bold text-xl">
+            <div class="text-4xl">🐙</div>
+            GitHub'ga <br><b>Push</b> qildingiz
+          </div>
+          <div class="text-2xl text-[#08E1F0] font-black">➔</div>
+          <div class="text-center font-bold text-xl">
+            <div class="text-4xl">🌐</div>
+            Netlify saytni<br><b class="text-[#083036] bg-[#08E1F0] px-2 rounded">Avtomat</b> yangilaydi!
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <!-- 5. Custom Domain -->
+    <div class="slide">
+      <div class="card">
+        <h2 class="text-3xl font-bold mb-4 text-[#083036]">Chiroyli Ism (Domain) 🏷️</h2>
+        <p class="text-lg font-bold mb-4 text-gray-700">Netlify saytingizga bepul, lekin xunuk va uzun link beradi. Uni qanday qilib o'zgartiramiz?</p>
+        
+        <div class="w-full text-left flex flex-col gap-4">
+          <div class="bg-gray-100 border-4 border-[#083036] p-4 rounded-xl flex items-center justify-between">
+            <div>
+              <p class="text-sm font-bold text-gray-500 mb-1">Berilgan uzun havola (Link):</p>
+              <p class="font-black text-xl text-red-500">https://super-cat-1234abcd.netlify.app</p>
+            </div>
+            <div class="text-4xl">❌</div>
+          </div>
+          
+          <div class="bg-[rgba(8,225,240,0.1)] border-4 border-[#08E1F0] p-4 rounded-xl flex items-center justify-between">
+            <div>
+              <p class="text-sm font-bold text-gray-500 mb-1">Domain Settings dan o'zgartirilgani:</p>
+              <p class="font-black text-xl text-[#083036]">https://ali-portfolio.netlify.app</p>
+            </div>
+            <div class="text-4xl">✅</div>
+          </div>
+        </div>
+        <p class="mt-4 text-sm font-bold text-gray-700 text-center w-full bg-[#08E1F0] p-2 rounded-lg border-2 border-[#083036]">
+          Agar ".uz" yoki ".com" kabi haqiqiy domain kerak bo'lsa, uni internet do'konlaridan sotib olib ulash mumkin!
+        </p>
+      </div>
+    </div>
+    
+    <!-- 6. Interactive Deploy Simulator -->
+    <div class="slide">
+      <div class="card" style="max-width: 95%;">
+        <h2 class="text-2xl font-bold text-[#083036] mb-2">Simulyator: Saytni Uchiramiz! 🛰️</h2>
+        <p class="text-sm font-bold text-gray-700 mb-4">Pastdagi "Deploy" tugmasini bosing va Netlify saytingizni qanday yig'ib internetga qo'yishini ko'ring!</p>
+        
+        <div class="deploy-box">
+          <div class="terminal-text" id="terminal">
+            <!-- Lines will appear here -->
+          </div>
+          <div class="progress-bar-container">
+            <div class="progress-bar" id="progressBar"></div>
+          </div>
+          <div class="success-link text-center" id="successLink">
+            Saytingiz tayyor! 🎉 <br> <a href="#" onclick="alert('Zo\'r! Saytingiz endi butun dunyoga ko\'rinadi!')">https://mening-saytim.netlify.app</a>
+          </div>
+        </div>
+        
+        <button id="deployBtn" onclick="runDeploySim()" class="mt-6 px-10 py-3 bg-[#08E1F0] text-[#083036] border-4 border-[#083036] rounded-full font-black text-xl hover:scale-105 transition-transform shadow-[5px_5px_0_#083036]">
+          🚀 DEPLOY QILISH
+        </button>
+      </div>
+    </div>
+    
+    <!-- 7. Quiz -->
+    <div class="slide">
+      <div class="card">
+        <div class="text-[60px] mb-4">🎯</div>
+        <h2 class="text-3xl font-bold mb-4 text-[#083036]">Topishmoq vaqti!</h2>
+        <p class="text-lg font-bold mb-6 text-center border-4 border-[#083036] p-4 rounded-2xl bg-[#08E1F0]">
+          Agar siz saytingizni GitHub orqali Netlify'ga ulab Deploy qilsangiz va keyin VS Code'da kodingizni o'zgartirib qayta "Push" qilsangiz nima bo'ladi?
+        </p>
+        <div class="grid grid-cols-2 gap-4 w-full max-w-4xl text-sm">
+          <button class="quiz-btn" onclick="checkAnswer(this, false)">A) Netlify'da yangi sayt ochish kerak bo'ladi</button>
+          <button class="quiz-btn" onclick="checkAnswer(this, false)">B) Sayt ishlamay qolib xato (Error) beradi</button>
+          <button class="quiz-btn" onclick="checkAnswer(this, true)">C) Netlify kodingizni ko'rib avtomatik yangilaydi</button>
+          <button class="quiz-btn" onclick="checkAnswer(this, false)">D) Netlify'ga kirib qayta Deploy tugmasini bosish kerak</button>
+        </div>
+        <div id="quiz-result" class="mt-4 text-xl font-black h-8 flex items-center justify-center"></div>
+      </div>
+    </div>
+    
+    <!-- 8. Classwork -->
+    <div class="slide">
+      <div class="card">
+        <div class="bg-[#08E1F0] text-[#083036] px-6 py-2 rounded-full font-black text-xl mb-4 border-2 border-[#083036]">Sinf Ishi 🏫</div>
+        <h2 class="text-4xl font-black mb-6 text-[#083036]">Portfolioni Olamga Tanitamiz!</h2>
+        <ul class="text-left font-bold text-lg flex flex-col gap-4 bg-gray-50 p-6 rounded-xl border-4 border-[#08E1F0] w-full text-gray-700">
+          <li class="flex gap-4 items-center"><span class="text-[#08E1F0] bg-[#083036] rounded-full w-8 h-8 flex items-center justify-center shrink-0 text-white">1</span> GitHub'da Portfolio loyihangizni tekshiring (Oxirgi kodlar Push qilinganmi?)</li>
+          <li class="flex gap-4 items-center"><span class="text-[#08E1F0] bg-[#083036] rounded-full w-8 h-8 flex items-center justify-center shrink-0 text-white">2</span> <b>netlify.com</b> saytiga kiring va GitHub orqali ro'yxatdan o'ting.</li>
+          <li class="flex gap-4 items-center"><span class="text-[#08E1F0] bg-[#083036] rounded-full w-8 h-8 flex items-center justify-center shrink-0 text-white">3</span> "Add new site" -> "Import from GitHub" orqali Portfolio reponi tanlang.</li>
+          <li class="flex gap-4 items-center"><span class="text-[#08E1F0] bg-[#083036] rounded-full w-8 h-8 flex items-center justify-center shrink-0 text-white">4</span> Deploy bo'lgach, "Domain Settings" ga kirib saytingiz nomini o'zingizning ismingizga o'zgartiring!</li>
+        </ul>
+      </div>
+    </div>
+    
+    <!-- 9. Homework -->
+    <div class="slide">
+      <div class="card">
+        <h2 class="text-4xl font-black mb-6 text-[#083036]">Uy Vazifasi 🏠</h2>
+        
+        <div class="w-full bg-[#ffffff] border-4 border-[#08E1F0] rounded-2xl p-6 mb-4 text-left relative overflow-hidden">
+          <div class="absolute top-0 right-0 bg-[#08E1F0] text-[#083036] font-bold px-4 py-2 rounded-bl-2xl text-lg">Oson ⭐</div>
+          <h3 class="font-bold text-2xl mb-2 text-[#083036]">Linklarni ulashish</h3>
+          <p class="font-medium text-base text-gray-700">Netlify'da tayyor bo'lgan Portfolio saytingizning aniq va chiroyli ism qo'yilgan (custom domain) silkasini ustozingizga va ota-onangizga yuboring. Ular ham siz yaratgan mo'jizani telefonlaridan ko'rishsin!</p>
+        </div>
+        
+        <div class="w-full bg-[#083036] text-[#ffffff] border-4 border-[#08E1F0] rounded-2xl p-6 text-left relative overflow-hidden">
+          <div class="absolute top-0 right-0 bg-[#08E1F0] text-[#083036] font-bold px-4 py-2 rounded-bl-2xl text-lg">Qiyin 🔥</div>
+          <h3 class="font-bold text-2xl mb-2 text-[#08E1F0]">Vercel Raqobatchisi</h3>
+          <p class="font-medium text-base text-gray-300">Xuddi shu Portfolio loyihasini <b>vercel.com</b> saytidan ham ro'yxatdan o'tib, GitHub orqali ulab ko'ring. Ikkala saytning Deploy tezligini solishtirib keling va keyingi dars ustozga xulosangizni ayting.</p>
+        </div>
+      </div>
+    </div>
+    
+    <!-- 10. Summary -->
+    <div class="slide">
+      <div class="card">
+        <div class="text-[70px] mb-2">🏆</div>
+        <h2 class="text-4xl font-black mb-6 text-[#083036]">Nimalarni O'rgandik?</h2>
+        <div class="grid grid-cols-1 gap-4 w-full text-left font-bold mt-2 text-xl">
+          <div class="bg-[#08E1F0] p-4 rounded-xl border-4 border-[#083036] flex items-center gap-4 text-[#083036]">
+            <span class="bg-[#083036] text-[#ffffff] px-3 py-1 rounded-lg">1</span>
+            <b>Deploy</b> — bizning saytimizni hamma ko'ra olishi uchun Internetga yuklash jarayoni.
+          </div>
+          <div class="bg-[#08E1F0] p-4 rounded-xl border-4 border-[#083036] flex items-center gap-4 text-[#083036]">
+            <span class="bg-[#083036] text-[#ffffff] px-3 py-1 rounded-lg">2</span>
+            <b>Netlify & Vercel</b> — saytlarni osongina va bepul Internetga olib chiquvchi "kemalar".
+          </div>
+          <div class="bg-[#08E1F0] p-4 rounded-xl border-4 border-[#083036] flex items-center gap-4 text-[#083036]">
+            <span class="bg-[#083036] text-[#ffffff] px-3 py-1 rounded-lg">3</span>
+            <b>Avtomatik Yangilanish (CI/CD)</b> — GitHub'ga kodni Push qilishimiz bilan Netlify uni o'zi sezib, saytni yangilaydi.
+          </div>
+        </div>
+      </div>
+    </div>
+    
+  </div>
+  
+  <!-- Controls -->
+  <div class="controls">
+    <button class="btn" id="prevBtn" onclick="changeSlide(-1)">← Oldingi</button>
+    <div class="dots" id="dots"></div>
+    <button class="btn" id="nextBtn" onclick="changeSlide(1)">Keyingi →</button>
+  </div>
+  
+  <script>
+    // Fon shakllari yaratish
+    const shapesContainer = document.getElementById('shapes');
+    for(let i=0; i<10; i++) {
+      let shape = document.createElement('div');
+      shape.className = 'shape';
+      let size = Math.random() * 60 + 20;
+      shape.style.width = size + 'px';
+      shape.style.height = size + 'px';
+      shape.style.left = Math.random() * 100 + 'vw';
+      shape.style.animationDuration = (Math.random() * 10 + 5) + 's';
+      shape.style.animationDelay = '-' + (Math.random() * 5) + 's';
+      shapesContainer.appendChild(shape);
+    }
+    
+    // Slider mantiqi
+    let currentSlide = 0;
+    const slides = document.querySelectorAll('.slide');
+    const dotsContainer = document.getElementById('dots');
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    
+    // Dots
+    slides.forEach((_, i) => {
+      let dot = document.createElement('div');
+      dot.className = 'dot';
+      if(i === 0) dot.classList.add('active');
+      dotsContainer.appendChild(dot);
+    });
+    const dots = document.querySelectorAll('.dot');
+    
+    function updateSlider() {
+      slides.forEach((slide, i) => {
+        slide.classList.remove('active', 'prev');
+        if(i === currentSlide) {
+          slide.classList.add('active');
+          slide.style.transform = 'translateY(0)';
+        } else if(i < currentSlide) {
+          slide.classList.add('prev');
+        } else {
+          slide.style.transform = 'scale(0.95) translateY(30px)';
+        }
+      });
+      
+      dots.forEach((dot, i) => {
+        dot.classList.toggle('active', i === currentSlide);
+      });
+      
+      prevBtn.disabled = currentSlide === 0;
+      nextBtn.disabled = currentSlide === slides.length - 1;
+    }
+    
+    function changeSlide(dir) {
+      currentSlide += dir;
+      if(currentSlide < 0) currentSlide = 0;
+      if(currentSlide >= slides.length) currentSlide = slides.length - 1;
+      updateSlider();
+    }
+    
+    document.addEventListener('keydown', (e) => {
+      if(e.key === 'ArrowRight') changeSlide(1);
+      if(e.key === 'ArrowLeft') changeSlide(-1);
+    });
+    
+    // Quiz mantiqi
+    function checkAnswer(btn, isCorrect) {
+      const resultBox = document.getElementById('quiz-result');
+      const allBtns = btn.parentElement.querySelectorAll('.quiz-btn');
+      
+      allBtns.forEach(b => {
+        b.classList.remove('wrong', 'correct');
+        b.disabled = true;
+      });
+      
+      if(isCorrect) {
+        btn.classList.add('correct');
+        resultBox.innerHTML = "To'g'ri! Netlify GitHub bilan bog'langan, avtomat yangilaydi! 🎉";
+        resultBox.style.color = "var(--primary)";
+      } else {
+        btn.classList.add('wrong');
+        resultBox.innerHTML = "Xato! Ular bir-birini tushunadi. Qayta urinib ko'ring 😕";
+        resultBox.style.color = "var(--dark)";
+        setTimeout(() => {
+          allBtns.forEach(b => b.disabled = false);
+          btn.classList.remove('wrong');
+          resultBox.innerHTML = "";
+        }, 2000);
+      }
+    }
+    
+    // Deploy Simulator Mantiqi
+    function runDeploySim() {
+      const terminal = document.getElementById('terminal');
+      const progressBar = document.getElementById('progressBar');
+      const successLink = document.getElementById('successLink');
+      const deployBtn = document.getElementById('deployBtn');
+      
+      deployBtn.disabled = true;
+      deployBtn.innerText = "Koinotga uchmoqda...";
+      deployBtn.style.opacity = '0.7';
+      
+      terminal.innerHTML = '';
+      progressBar.style.width = '0%';
+      successLink.classList.remove('show');
+      
+      const logMessages = [
+      "> Netlify build script started...",
+      "> Fetching code from GitHub...",
+      "> Installing dependencies (npm install)...",
+      "> Building site (HTML, CSS, JS)...",
+      "> Site is built successfully!",
+      "> Deploying to Netlify Edge CDN...",
+      "> Success! Your site is Live! 🚀"
+      ];
+      
+      let step = 0;
+      
+      function showNextLog() {
+        if(step < logMessages.length) {
+          const p = document.createElement('div');
+          p.className = 'terminal-line';
+          p.innerText = logMessages[step];
+          terminal.appendChild(p);
+          
+          // Trigger reflow to start animation
+          void p.offsetWidth;
+          p.classList.add('show');
+          
+          // Scroll to bottom logically
+          if(terminal.children.length > 5) {
+            terminal.removeChild(terminal.firstChild);
+          }
+          
+          let percent = ((step + 1) / logMessages.length) * 100;
+          progressBar.style.width = percent + '%';
+          
+          step++;
+          let delay = Math.random() * 800 + 400; // 0.4s to 1.2s delay
+          setTimeout(showNextLog, delay);
+        } else {
+          successLink.classList.add('show');
+          deployBtn.disabled = false;
+          deployBtn.innerText = "Qayta Uchirish";
+          deployBtn.style.opacity = '1';
+        }
+      }
+      
+      showNextLog();
+    }
+    
+    updateSlider();
+  </script>
+</body>
+</html>
